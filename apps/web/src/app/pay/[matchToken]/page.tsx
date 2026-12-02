@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { formatVnd } from '@smash-bill/shared';
-import { Check } from 'lucide-react';
+import { Check, Copy, MapPin } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { BrandLogo } from '../../../components/brand-logo';
@@ -34,20 +34,20 @@ const DEMO_EXPENSES = [
 const INITIAL_BILL_PLAYERS: MatchBillPlayer[] = [
   {
     id: 'bp1',
-    name: 'Đức Anh (Khách giao lưu)',
+    name: 'Đức Anh',
     code: 'DUCANH',
     isGuest: true,
-    roleLabel: 'Khách giao lưu • Không cần tài khoản',
+    roleLabel: 'Khách giao lưu',
     amountOwed: 67_000,
     depositDeducted: 0,
     status: 'UNPAID',
   },
   {
     id: 'bp2',
-    name: 'Trần Khánh (Khách giao lưu)',
+    name: 'Trần Khánh',
     code: 'KHANH',
     isGuest: true,
-    roleLabel: 'Khách giao lưu • Không cần tài khoản',
+    roleLabel: 'Khách giao lưu',
     amountOwed: 67_000,
     depositDeducted: 0,
     status: 'UNPAID',
@@ -87,7 +87,7 @@ const INITIAL_BILL_PLAYERS: MatchBillPlayer[] = [
     name: 'Nguyễn Minh Quân',
     code: 'MINHQUAN',
     isGuest: false,
-    roleLabel: 'Chủ sân / Host',
+    roleLabel: 'Chủ sân',
     amountOwed: 67_000,
     depositDeducted: 0,
     status: 'PAID',
@@ -107,11 +107,11 @@ function getStatusBadge(status: PaymentStatus): {
 } {
   switch (status) {
     case 'PAID':
-      return { label: 'Đã thanh toán', variant: 'success' };
+      return { label: 'Đã đóng', variant: 'success' };
     case 'CLAIMED':
-      return { label: 'Chờ chủ sân xác nhận', variant: 'soft' };
+      return { label: 'Chờ xác nhận', variant: 'soft' };
     case 'UNPAID':
-      return { label: 'Chưa thanh toán', variant: 'warning' };
+      return { label: 'Chưa đóng', variant: 'warning' };
   }
 }
 
@@ -156,91 +156,93 @@ export default function PublicMatchPayPage() {
   const paidOrClaimedCount = players.filter((p) => p.status !== 'UNPAID').length;
 
   return (
-    <div className="min-h-dvh bg-background px-4 py-6 text-foreground sm:px-6 lg:py-8">
-      <div className="mx-auto max-w-5xl space-y-6">
-        {/* Clean Public Top Bar (No Login Required) */}
-        <Card className="px-4 py-3 sm:px-5">
-          <header className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card p-1.5 shadow-tile">
-                <BrandLogo alt="SmashBill" size={30} />
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-base font-extrabold tracking-tight text-card-foreground">
-                    Smash<span className="text-primary">Bill</span>
-                  </span>
-                  <Badge variant="info" className="font-mono text-[11px]">
-                    Bill buổi đánh • Không cần đăng nhập
-                  </Badge>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Mã bill: <span className="font-mono">{matchToken}</span>
-                </p>
-              </div>
+    <div className="min-h-dvh bg-background text-foreground">
+      {/* Sticky Frosted Public Topbar */}
+      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card p-1 shadow-tile">
+              <BrandLogo alt="SmashBill" size={26} />
             </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() =>
-                  copyText(
-                    typeof window !== 'undefined' ? window.location.href : `/pay/${matchToken}`,
-                    'link',
-                  )
-                }
-                className="hidden sm:inline-flex"
-              >
-                {copiedField === 'link' ? 'Đã chép link bill' : 'Chép link gửi Zalo'}
-              </Button>
-              <ThemeToggle />
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-base font-bold tracking-tight text-foreground">
+                  Smash<span className="text-primary">Bill</span>
+                </span>
+                <Badge variant="info" className="hidden sm:inline-flex">
+                  Không cần đăng nhập
+                </Badge>
+              </div>
+              <p className="font-mono text-[11px] text-muted-foreground">#{matchToken}</p>
             </div>
-          </header>
-        </Card>
+          </div>
 
-        {/* Match Summary & Cost Breakdown Header */}
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                copyText(
+                  typeof window !== 'undefined' ? window.location.href : `/pay/${matchToken}`,
+                  'link',
+                )
+              }
+              className="hidden sm:inline-flex"
+            >
+              {copiedField === 'link' ? (
+                <Check className="text-success" aria-hidden="true" />
+              ) : (
+                <Copy aria-hidden="true" />
+              )}
+              <span>{copiedField === 'link' ? 'Đã chép link' : 'Chép link Zalo'}</span>
+            </Button>
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+        {/* Match Summary Hero */}
         <Card aria-labelledby="public-bill-heading">
           <CardContent className="p-5 sm:p-6">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <Badge variant="soft">Buổi đánh đã chốt sổ • 6 người tham gia</Badge>
+                <Badge variant="soft">Đã chốt sổ • {players.length} người</Badge>
                 <h1
                   id="public-bill-heading"
-                  className="mt-2 text-xl font-bold tracking-tight text-card-foreground sm:text-2xl"
+                  className="mt-2.5 text-xl font-bold tracking-tight text-foreground sm:text-2xl"
                 >
-                  Giao lưu tối Thứ 5 • Sân Cầu Lông Sao Mai
+                  Giao lưu tối Thứ 5 • Sân Sao Mai
                 </h1>
-                <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-                  Sân Sao Mai, Quận Phú Nhuận, TP.HCM • Chủ sân: Nguyễn Minh Quân
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
+                  <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Phú Nhuận, TP.HCM • Host: Nguyễn Minh Quân</span>
                 </p>
               </div>
 
-              <div className="rounded-tile bg-primary-soft px-4 py-3 text-left sm:text-right">
-                <p className="text-xs font-medium text-primary">
-                  Mỗi người đóng (làm tròn 1.000 ₫)
-                </p>
-                <p className="mt-0.5 font-mono text-2xl font-extrabold text-primary tabular-nums">
+              <div className="rounded-xl bg-primary-soft px-4 py-3 text-left sm:text-right">
+                <p className="text-xs font-medium text-primary">Mỗi người đóng</p>
+                <p className="mt-0.5 font-mono text-2xl font-extrabold whitespace-nowrap text-primary tabular-nums">
                   {formatVnd(perPlayerShare)}
                 </p>
               </div>
             </div>
 
-            {/* Transparent Expense Breakdown */}
-            <div className="mt-5 grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-4">
+            {/* Clean Receipt Breakdown */}
+            <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-border/70 pt-4 sm:grid-cols-4">
               {DEMO_EXPENSES.map((exp) => (
                 <div key={exp.id} className="rounded-tile bg-secondary/60 p-3">
-                  <p className="text-[11px] text-muted-foreground">{exp.label}</p>
-                  <p className="mt-0.5 font-mono text-sm font-bold text-card-foreground tabular-nums">
+                  <p className="truncate text-[11px] text-muted-foreground">{exp.label}</p>
+                  <p className="mt-0.5 font-mono text-sm font-bold whitespace-nowrap text-foreground tabular-nums">
                     {formatVnd(exp.amount)}
                   </p>
                 </div>
               ))}
               <div className="rounded-tile bg-success-soft p-3">
-                <p className="text-[11px] text-on-success-soft">
-                  Tổng chi ({formatVnd(totalCost)}) • Dư quỹ
+                <p className="truncate text-[11px] text-on-success-soft">
+                  Dư quỹ ({formatVnd(totalCost)})
                 </p>
-                <p className="mt-0.5 font-mono text-sm font-bold text-success tabular-nums">
+                <p className="mt-0.5 font-mono text-sm font-bold whitespace-nowrap text-success tabular-nums">
                   +{formatVnd(fundSurplus)}
                 </p>
               </div>
@@ -248,17 +250,14 @@ export default function PublicMatchPayPage() {
           </CardContent>
         </Card>
 
-        {/* Master-Detail: Left Player Selector (7 cols) + Right Instant VietQR Checkout (5 cols) */}
+        {/* Master-Detail: Player Selector + VietQR Checkout */}
         <main className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left: Step 1 — Tap Your Name */}
           <Card aria-labelledby="select-player-heading" className="lg:col-span-7">
             <CardHeader className="flex-row items-center justify-between space-y-0 pb-4">
               <div>
-                <CardTitle id="select-player-heading">
-                  1. Chọn tên của bạn để lấy mã VietQR
-                </CardTitle>
+                <CardTitle id="select-player-heading">1. Chọn tên của bạn</CardTitle>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Chạm vào đúng tên của bạn trong danh sách điểm danh dưới đây.
+                  Chạm đúng tên để lấy mã VietQR cá nhân.
                 </p>
               </div>
               <Badge variant="secondary" className="font-mono tabular-nums">
@@ -267,7 +266,7 @@ export default function PublicMatchPayPage() {
             </CardHeader>
 
             <CardContent>
-              <ul className="space-y-2.5">
+              <ul className="space-y-2">
                 {players.map((player) => {
                   const isSelected = player.id === selectedPlayer?.id;
                   const badge = getStatusBadge(player.status);
@@ -279,33 +278,27 @@ export default function PublicMatchPayPage() {
                         aria-pressed={isSelected}
                         onClick={() => setSelectedId(player.id)}
                         className={cn(
-                          'flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-3 rounded-tile border px-4 py-3 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [touch-action:manipulation]',
+                          'flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-3 rounded-tile border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [touch-action:manipulation]',
                           isSelected
-                            ? 'border-border-strong bg-primary-soft/70 shadow-tile'
-                            : 'border-border bg-card hover:bg-secondary/60',
+                            ? 'border-border-strong bg-primary-soft/60'
+                            : 'border-border/80 bg-card hover:bg-secondary/50',
                         )}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="truncate text-sm font-bold text-card-foreground">
+                            <span className="truncate text-sm font-semibold text-foreground">
                               {player.name}
                             </span>
-                            {player.isGuest && (
-                              <Badge variant="info" className="px-2 text-[10px]">
-                                Khách vãng lai
-                              </Badge>
-                            )}
+                            {player.isGuest && <Badge variant="info">Vãng lai</Badge>}
                           </div>
                           <p className="mt-0.5 text-xs text-muted-foreground">{player.roleLabel}</p>
                         </div>
 
-                        <div className="flex shrink-0 flex-col items-end gap-1">
-                          <span className="font-mono text-sm font-extrabold text-primary tabular-nums">
+                        <div className="flex shrink-0 items-center gap-3">
+                          <Badge variant={badge.variant}>{badge.label}</Badge>
+                          <span className="font-mono text-sm font-bold whitespace-nowrap text-foreground tabular-nums">
                             {formatVnd(player.amountOwed)}
                           </span>
-                          <Badge variant={badge.variant} className="px-2 text-[10px]">
-                            {badge.label}
-                          </Badge>
                         </div>
                       </button>
                     </li>
@@ -315,15 +308,14 @@ export default function PublicMatchPayPage() {
             </CardContent>
           </Card>
 
-          {/* Right: Step 2 — Scan VietQR & Confirm */}
           <aside className="lg:col-span-5">
-            <Card aria-labelledby="guest-vietqr-heading" className="lg:sticky lg:top-6">
+            <Card aria-labelledby="guest-vietqr-heading" className="lg:sticky lg:top-24">
               <CardHeader className="flex-row items-center justify-between space-y-0 pb-4">
                 <div>
-                  <p className="text-xs font-semibold text-muted-foreground">
-                    2. Mã VietQR cá nhân
-                  </p>
-                  <CardTitle id="guest-vietqr-heading">{selectedPlayer?.name}</CardTitle>
+                  <p className="text-xs text-muted-foreground">2. Mã VietQR cá nhân</p>
+                  <CardTitle id="guest-vietqr-heading" className="mt-0.5">
+                    {selectedPlayer?.name}
+                  </CardTitle>
                 </div>
                 <Badge variant="info" className="font-mono">
                   {HOST_BANK.shortName}
@@ -336,16 +328,14 @@ export default function PublicMatchPayPage() {
                     <p className="text-base font-bold">
                       Đã thanh toán đủ {formatVnd(selectedPlayer.amountOwed)}
                     </p>
-                    <p className="mt-1 text-xs opacity-80">
-                      Chủ sân đã xác nhận khoản chuyển khoản của bạn. Cảm ơn bạn đã tham gia buổi
-                      đánh!
+                    <p className="mt-1 text-xs opacity-85">
+                      Chủ sân đã xác nhận khoản chuyển khoản của bạn.
                     </p>
                   </Alert>
                 ) : (
                   <>
-                    {/* Pure White Quiet-Zone QR Container */}
-                    <div className="flex flex-col items-center rounded-tile bg-secondary/60 p-5">
-                      <div className="flex h-52 w-52 items-center justify-center rounded-tile border border-border bg-white p-3 shadow-tile">
+                    <div className="flex flex-col items-center rounded-xl bg-secondary/50 p-5">
+                      <div className="flex h-52 w-52 items-center justify-center rounded-xl border border-border bg-white p-3 shadow-tile">
                         <img
                           src={vietQrUrl}
                           alt={`VietQR thanh toán cho ${selectedPlayer?.name}`}
@@ -355,10 +345,10 @@ export default function PublicMatchPayPage() {
                         />
                       </div>
 
-                      <p className="mt-4 font-mono text-2xl font-extrabold text-primary tabular-nums">
+                      <p className="mt-4 font-mono text-2xl font-extrabold whitespace-nowrap text-primary tabular-nums">
                         {formatVnd(amountToPay)}
                       </p>
-                      <p className="mt-1 font-mono text-xs font-semibold text-card-foreground">
+                      <p className="mt-1 font-mono text-xs font-semibold text-foreground">
                         {HOST_BANK.shortName} • {HOST_BANK.accountNo}
                       </p>
                       <p className="mt-0.5 font-mono text-xs text-muted-foreground">
@@ -366,21 +356,25 @@ export default function PublicMatchPayPage() {
                       </p>
                     </div>
 
-                    {/* 1-Tap Copy Helpers */}
                     <div className="space-y-2">
                       <Button
                         variant="secondary"
                         onClick={() => copyText(HOST_BANK.accountNo, 'account')}
                         className="w-full justify-between px-3.5 font-normal"
                       >
-                        <span className="text-muted-foreground">
+                        <span className="truncate text-muted-foreground">
                           STK:{' '}
-                          <strong className="font-mono text-card-foreground">
+                          <strong className="font-mono text-foreground">
                             {HOST_BANK.accountNo}
                           </strong>
                         </span>
-                        <span className="font-semibold text-primary">
-                          {copiedField === 'account' ? 'Đã chép STK' : 'Chép STK'}
+                        <span className="flex items-center gap-1 font-semibold text-primary">
+                          {copiedField === 'account' ? (
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {copiedField === 'account' ? 'Đã chép' : 'Chép STK'}
                         </span>
                       </Button>
 
@@ -389,39 +383,37 @@ export default function PublicMatchPayPage() {
                         onClick={() => copyText(transferSyntax, 'syntax')}
                         className="w-full justify-between px-3.5 font-normal"
                       >
-                        <span className="text-muted-foreground">
+                        <span className="truncate text-muted-foreground">
                           Nội dung:{' '}
-                          <strong className="font-mono text-card-foreground">
-                            {transferSyntax}
-                          </strong>
+                          <strong className="font-mono text-foreground">{transferSyntax}</strong>
                         </span>
-                        <span className="font-semibold text-primary">
-                          {copiedField === 'syntax' ? 'Đã chép nội dung' : 'Chép nội dung'}
+                        <span className="flex items-center gap-1 font-semibold text-primary">
+                          {copiedField === 'syntax' ? (
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {copiedField === 'syntax' ? 'Đã chép' : 'Chép'}
                         </span>
                       </Button>
                     </div>
 
-                    {/* Self-Claim Action */}
-                    <div>
-                      {selectedPlayer?.status === 'CLAIMED' ? (
-                        <Alert variant="info" className="text-center">
-                          <AlertDescription className="font-semibold">
-                            Đã báo chuyển khoản • Đang chờ chủ sân xác nhận
-                          </AlertDescription>
-                        </Alert>
-                      ) : (
-                        <Button
-                          size="lg"
-                          onClick={() =>
-                            selectedPlayer && handleClaimTransferred(selectedPlayer.id)
-                          }
-                          className="w-full"
-                        >
-                          <Check className="stroke-[2.5]" aria-hidden="true" />
-                          <span>Tôi đã chuyển khoản {formatVnd(amountToPay)}</span>
-                        </Button>
-                      )}
-                    </div>
+                    {selectedPlayer?.status === 'CLAIMED' ? (
+                      <Alert variant="info" className="text-center">
+                        <AlertDescription className="font-semibold">
+                          Đã báo chuyển khoản • Đang chờ chủ sân xác nhận
+                        </AlertDescription>
+                      </Alert>
+                    ) : (
+                      <Button
+                        size="lg"
+                        onClick={() => selectedPlayer && handleClaimTransferred(selectedPlayer.id)}
+                        className="w-full"
+                      >
+                        <Check className="stroke-[2.5]" aria-hidden="true" />
+                        <span>Tôi đã chuyển khoản {formatVnd(amountToPay)}</span>
+                      </Button>
+                    )}
                   </>
                 )}
               </CardContent>

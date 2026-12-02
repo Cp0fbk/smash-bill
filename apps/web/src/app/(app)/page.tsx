@@ -3,10 +3,19 @@
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { type ClubRole, type ClubSummary, formatVnd } from '@smash-bill/shared';
-import { Calendar, Plus, ShoppingBag, Users } from 'lucide-react';
+import {
+  ArrowRight,
+  Calendar,
+  MapPin,
+  Plus,
+  QrCode,
+  ShieldCheck,
+  ShoppingBag,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { fetchMyClubs } from '../../lib/api-client';
@@ -18,7 +27,7 @@ function getRoleBadge(role: ClubRole): {
 } {
   switch (role) {
     case 'HOST':
-      return { label: 'Chủ CLB', variant: 'soft' };
+      return { label: 'Chủ sân', variant: 'soft' };
     case 'MEMBER':
       return { label: 'Thành viên', variant: 'success' };
     case 'GUEST':
@@ -70,73 +79,123 @@ export default function HomePage() {
     };
   }, [authLoading, user]);
 
-  return (
-    <div className="space-y-6">
-      {/* Welcome / Role-Aware Header */}
-      <Card>
-        <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-          <div>
-            <Badge variant="soft">Tổng quan SmashBill</Badge>
-            <h1 className="mt-2 text-xl font-bold tracking-tight text-card-foreground sm:text-2xl">
-              {user ? `Xin chào, ${user.name}` : 'Chào mừng đến với SmashBill'}
-            </h1>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              Quản lý câu lạc bộ cố định, thành viên QR và tài khoản nhận tiền VietQR.
-            </p>
-          </div>
+  const hostedCount = clubs.filter((c) => c.myRole === 'HOST').length;
+  const totalMembersManaged = clubs.reduce((sum, c) => sum + c.memberCount, 0);
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button asChild variant="secondary">
-              <Link href="/matches">
-                <Calendar aria-hidden="true" />
-                <span>Kèo giao lưu</span>
-              </Link>
-            </Button>
-            <Button asChild>
-              <Link href="/clubs/new">
-                <Plus aria-hidden="true" />
-                <span>Tạo CLB mới</span>
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+  return (
+    <div className="space-y-8">
+      {/* Clean Editorial Canvas Header (No Outer Card Box) */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-semibold tracking-wider text-primary uppercase">Tổng quan</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            {user ? `Xin chào, ${user.name}` : 'Chào mừng đến với SmashBill'}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Quản lý câu lạc bộ cầu lông, điểm danh QR và chia tiền sân VietQR.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button asChild variant="outline">
+            <Link href="/matches">
+              <Calendar aria-hidden="true" />
+              <span>Kèo giao lưu</span>
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link href="/clubs/new">
+              <Plus aria-hidden="true" />
+              <span>Tạo CLB mới</span>
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      {/* Compact Bento Stat Strip */}
+      {user && !authLoading && (
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
+          <Card>
+            <CardContent className="flex items-center gap-3 p-4 sm:p-5">
+              <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary sm:flex">
+                <Users className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-xs text-muted-foreground">CLB của bạn</p>
+                <p className="mt-0.5 font-mono text-lg font-bold whitespace-nowrap text-foreground tabular-nums sm:text-xl">
+                  {clubs.length}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="flex items-center gap-3 p-4 sm:p-5">
+              <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-qr-soft text-on-accent-qr sm:flex">
+                <QrCode className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-xs text-muted-foreground">Làm Chủ sân</p>
+                <p className="mt-0.5 font-mono text-lg font-bold whitespace-nowrap text-foreground tabular-nums sm:text-xl">
+                  {hostedCount}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="flex items-center gap-3 p-4 sm:p-5">
+              <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-soft text-success sm:flex">
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-xs text-muted-foreground">Tổng thành viên</p>
+                <p className="mt-0.5 font-mono text-lg font-bold whitespace-nowrap text-foreground tabular-nums sm:text-xl">
+                  {totalMembersManaged}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {error && (
         <Alert variant="destructive">
-          <AlertDescription className="font-semibold">{error}</AlertDescription>
+          <AlertDescription className="font-medium">{error}</AlertDescription>
         </Alert>
       )}
 
-      {/* Real Clubs Overview */}
+      {/* Real Clubs Section */}
       {authLoading || loadingClubs ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Skeleton className="h-40 rounded-block border border-border" />
-          <Skeleton className="h-40 rounded-block border border-border" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-44 rounded-block border border-border/80" />
+          <Skeleton className="h-44 rounded-block border border-border/80" />
         </div>
       ) : !user ? (
         <Card className="border-dashed text-center">
-          <CardContent className="p-8">
-            <p className="text-sm font-bold text-card-foreground">Bạn chưa đăng nhập</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Đăng nhập bằng Google để tạo CLB và quản lý danh sách thành viên.
+          <CardContent className="p-8 sm:p-10">
+            <h2 className="text-base font-semibold text-foreground">Bạn đang xem ở chế độ Khách</h2>
+            <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+              Đăng nhập bằng Google để tạo CLB cố định, quản lý danh sách thành viên và cấu hình
+              VietQR.
             </p>
-            <Button asChild className="mt-4">
+            <Button asChild className="mt-5">
               <a href="/login?reauth=1">Đăng nhập Google</a>
             </Button>
           </CardContent>
         </Card>
       ) : clubs.length === 0 ? (
         <Card className="border-dashed text-center">
-          <CardContent className="p-8">
+          <CardContent className="p-8 sm:p-10">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary">
               <Users className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 text-base font-bold text-card-foreground">
-              Bạn chưa có câu lạc bộ nào
+            <h2 className="mt-4 text-base font-semibold text-foreground">
+              Bạn chưa tham gia câu lạc bộ nào
             </h2>
-            <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
-              Khởi tạo CLB đầu tiên để tạo mã QR mời thành viên và cấu hình VietQR nhận tiền sân.
+            <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+              Khởi tạo CLB đầu tiên trong 30 giây để chia sẻ mã QR tự ghi danh và nhận tiền sân qua
+              VietQR.
             </p>
             <Button asChild className="mt-5">
               <Link href="/clubs/new">
@@ -147,38 +206,44 @@ export default function HomePage() {
           </CardContent>
         </Card>
       ) : (
-        <section aria-label="Câu lạc bộ của bạn" className="space-y-3">
+        <section aria-label="Câu lạc bộ của bạn" className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-card-foreground">
-              Câu lạc bộ của bạn ({clubs.length})
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
+              Câu lạc bộ của bạn
             </h2>
-            <Button asChild variant="link" size="sm">
-              <Link href="/clubs">Xem tất cả →</Link>
+            <Button asChild variant="link" size="sm" className="px-0">
+              <Link href="/clubs">
+                <span>Xem tất cả</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {clubs.map((club) => {
               const badge = getRoleBadge(club.myRole);
               return (
-                <Card key={club.id}>
+                <Card key={club.id} className="transition-colors hover:border-border-strong/50">
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between gap-2">
                       <Badge variant={badge.variant}>{badge.label}</Badge>
-                      <span className="font-mono text-xs text-muted-foreground">
+                      <span className="font-mono text-xs text-muted-foreground tabular-nums">
                         {club.memberCount} thành viên
                       </span>
                     </div>
-                    <CardTitle className="mt-2">{club.name}</CardTitle>
-                    <CardDescription className="line-clamp-1 text-xs">
-                      {club.location || 'Chưa cập nhật địa điểm sân'}
-                    </CardDescription>
+                    <CardTitle className="mt-2.5 text-lg">{club.name}</CardTitle>
+                    <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+                      <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span className="truncate">
+                        {club.location || 'Chưa cập nhật địa điểm sân'}
+                      </span>
+                    </p>
                   </CardHeader>
 
-                  <CardContent className="space-y-3">
-                    <div className="flex items-center justify-between rounded-tile bg-secondary/60 px-3 py-2 text-xs">
-                      <span className="text-muted-foreground">Giá sân mặc định</span>
-                      <span className="font-mono font-bold text-primary tabular-nums">
+                  <CardContent className="space-y-4">
+                    <div className="flex items-baseline justify-between border-t border-border/70 pt-3">
+                      <span className="text-xs text-muted-foreground">Giá sân mặc định</span>
+                      <span className="font-mono text-base font-bold whitespace-nowrap text-primary tabular-nums">
                         {formatVnd(club.defaultCourtFee)}
                       </span>
                     </div>
@@ -199,59 +264,59 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Quick Navigation Pillars */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <Users className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span>CLB &amp; Thành viên QR</span>
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Quản lý danh sách hội viên và chia sẻ mã QR tự ghi danh.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline" size="sm" className="w-full">
-              <Link href="/clubs">Mở danh sách CLB</Link>
-            </Button>
-          </CardContent>
-        </Card>
+      {/* Clean Quick Exploration Row */}
+      <section aria-label="Khám phá tính năng" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Link
+          href="/clubs"
+          className="group flex items-start gap-3.5 rounded-block border border-border/80 bg-card p-5 shadow-block transition-colors hover:border-border-strong/50"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <Users className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground group-hover:text-primary">
+              CLB &amp; Thành viên QR
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              Quản lý hội viên và mã QR tự ghi danh tại sân.
+            </p>
+          </div>
+        </Link>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <Calendar className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span>Kèo giao lưu</span>
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Tìm buổi đánh vãng lai phù hợp trình độ và khu vực.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline" size="sm" className="w-full">
-              <Link href="/matches">Xem kèo giao lưu</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <Link
+          href="/matches"
+          className="group flex items-start gap-3.5 rounded-block border border-border/80 bg-card p-5 shadow-block transition-colors hover:border-border-strong/50"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-qr-soft text-on-accent-qr">
+            <Calendar className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground group-hover:text-primary">
+              Kèo giao lưu
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              Tìm buổi đánh vãng lai theo trình độ và khu vực.
+            </p>
+          </div>
+        </Link>
 
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <ShoppingBag className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span>Chợ vợt &amp; Phụ kiện</span>
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Trao đổi vợt, giày cầu lông trong cộng đồng xác thực SSO.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="outline" size="sm" className="w-full">
-              <Link href="/market">Khám phá Chợ vợt</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+        <Link
+          href="/market"
+          className="group flex items-start gap-3.5 rounded-block border border-border/80 bg-card p-5 shadow-block transition-colors hover:border-border-strong/50"
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-soft text-success">
+            <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground group-hover:text-primary">
+              Chợ vợt &amp; Phụ kiện
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              Mua bán vợt, giày cầu lông uy tín qua SSO.
+            </p>
+          </div>
+        </Link>
+      </section>
     </div>
   );
 }

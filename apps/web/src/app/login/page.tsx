@@ -62,7 +62,7 @@ export default function LoginPage() {
           <div className="relative flex items-center justify-center">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute h-40 w-40 rounded-full bg-primary/10 blur-2xl"
+              className="pointer-events-none absolute h-44 w-44 rounded-full bg-primary/15 blur-3xl"
             />
             <Card className="relative z-10 flex h-24 w-24 items-center justify-center p-3.5 sm:h-28 sm:w-28">
               <BrandLogo alt="SmashBill Logo" size={84} />
@@ -98,8 +98,13 @@ export default function LoginPage() {
   // STAGE 2: MINIMAL SSO LOGIN CARD
   // ============================================================================
   return (
-    <main className="flex min-h-dvh w-full flex-col items-center justify-center bg-background px-4 py-8">
-      <div className="animate-fade-up w-full max-w-[400px]">
+    <main className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-background px-4 py-8">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/2 h-80 w-[600px] -translate-x-1/2 rounded-full bg-primary/8 blur-3xl"
+      />
+
+      <div className="animate-fade-up relative z-10 w-full max-w-[400px]">
         <div className="mb-4 flex items-center justify-between">
           <Button variant="ghost" onClick={() => setStage('splash')} className="px-3">
             <ChevronLeft aria-hidden="true" />
@@ -118,7 +123,7 @@ export default function LoginPage() {
 
               <h1
                 id="login-heading"
-                className="mt-5 text-xl font-bold tracking-tight text-card-foreground sm:text-2xl"
+                className="mt-5 text-xl font-bold tracking-tight text-foreground sm:text-2xl"
               >
                 Đăng nhập Smash<span className="text-primary">Bill</span>
               </h1>
@@ -176,9 +181,7 @@ export default function LoginPage() {
                   </span>
                   <span>Tiếp tục với Zalo</span>
                 </span>
-                <Badge variant="outline" className="font-medium text-muted-foreground">
-                  Sắp ra mắt
-                </Badge>
+                <Badge variant="outline">Sắp ra mắt</Badge>
               </Button>
             </div>
 

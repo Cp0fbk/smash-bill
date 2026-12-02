@@ -127,30 +127,29 @@ export default function CreateClubPage() {
 
   return (
     <div className="space-y-6">
-      {/* Breadcrumb & Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <Button asChild variant="ghost" size="sm" className="-ml-3 text-muted-foreground">
-            <Link href="/clubs">
-              <ChevronLeft aria-hidden="true" />
-              <span>Quay lại danh sách CLB</span>
-            </Link>
-          </Button>
-          <h1 className="mt-1 text-xl font-bold tracking-tight text-card-foreground sm:text-2xl">
-            Tạo CLB cố định mới (Sinh hoạt hàng tuần)
-          </h1>
-        </div>
+      {/* Canvas Header */}
+      <div>
+        <Button asChild variant="ghost" size="sm" className="-ml-3 text-muted-foreground">
+          <Link href="/clubs">
+            <ChevronLeft aria-hidden="true" />
+            <span>Quay lại danh sách CLB</span>
+          </Link>
+        </Button>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          Tạo CLB cố định mới
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Thiết lập câu lạc bộ sinh hoạt hàng tuần để điểm danh và chia tiền sân VietQR.
+        </p>
       </div>
 
       {/* Desktop 12-Col Split Form + Live Preview Card */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Form Card (7 cols) */}
         <Card aria-labelledby="create-club-form-heading" className="lg:col-span-7">
           <CardHeader>
-            <CardTitle id="create-club-form-heading">Thông tin CLB cầu lông cố định</CardTitle>
+            <CardTitle id="create-club-form-heading">Thông tin CLB</CardTitle>
             <CardDescription className="text-xs">
-              Dành cho hội sinh hoạt định kỳ hàng tuần (từ CLB bạn có thể mở từng buổi đánh hoặc
-              tuyển thêm khách giao lưu vãng lai).
+              Bạn có thể cấu hình tài khoản ngân hàng VietQR ngay sau khi tạo.
             </CardDescription>
           </CardHeader>
 
@@ -203,7 +202,6 @@ export default function CreateClubPage() {
             )}
 
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
-              {/* Club Name */}
               <div className="space-y-1.5">
                 <Label htmlFor="club-name">
                   Tên câu lạc bộ <span className="text-destructive">*</span>
@@ -231,7 +229,6 @@ export default function CreateClubPage() {
                 )}
               </div>
 
-              {/* Location */}
               <div className="space-y-1.5">
                 <Label htmlFor="club-location">Sân cầu lông / Địa điểm</Label>
                 <Input
@@ -253,7 +250,6 @@ export default function CreateClubPage() {
                 )}
               </div>
 
-              {/* Default Court Fee */}
               <div className="space-y-1.5">
                 <Label htmlFor="club-court-fee">Tiền sân mặc định mỗi buổi (VND)</Label>
                 <Input
@@ -274,7 +270,6 @@ export default function CreateClubPage() {
                   className="font-mono font-semibold tabular-nums"
                 />
 
-                {/* Quick VND Presets */}
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
                   {COURT_FEE_PRESETS.map((preset) => (
                     <Button
@@ -285,7 +280,7 @@ export default function CreateClubPage() {
                         setDefaultCourtFeeInput(String(preset));
                         setErrors((prev) => ({ ...prev, defaultCourtFee: undefined }));
                       }}
-                      className="font-mono tabular-nums"
+                      className="font-mono whitespace-nowrap tabular-nums"
                     >
                       {formatVnd(preset)}
                     </Button>
@@ -293,7 +288,7 @@ export default function CreateClubPage() {
                 </div>
                 <p id="club-court-fee-hint" className="text-[11px] text-muted-foreground">
                   Hiển thị:{' '}
-                  <span className="font-mono font-semibold tabular-nums">
+                  <span className="font-mono font-semibold whitespace-nowrap tabular-nums">
                     {formatVnd(safeCourtFee)}
                   </span>
                 </p>
@@ -304,7 +299,6 @@ export default function CreateClubPage() {
                 )}
               </div>
 
-              {/* Description */}
               <div className="space-y-1.5">
                 <Label htmlFor="club-description">Lịch sinh hoạt / Ghi chú (tuỳ chọn)</Label>
                 <Textarea
@@ -326,7 +320,6 @@ export default function CreateClubPage() {
                 )}
               </div>
 
-              {/* Submit Actions */}
               <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end">
                 <Button asChild variant="secondary">
                   <Link href="/clubs">Huỷ</Link>
@@ -339,15 +332,14 @@ export default function CreateClubPage() {
           </CardContent>
         </Card>
 
-        {/* Live Preview Card (5 cols on Desktop) */}
         <aside className="lg:col-span-5">
-          <Card aria-labelledby="club-preview-heading" className="lg:sticky lg:top-6">
+          <Card aria-labelledby="club-preview-heading" className="lg:sticky lg:top-24">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                   Xem trước thẻ CLB
                 </span>
-                <Badge variant="soft">Chủ CLB • HOST</Badge>
+                <Badge variant="soft">Chủ CLB</Badge>
               </div>
               <CardTitle id="club-preview-heading" className="pt-2 text-lg">
                 {name.trim() || 'CLB Sao Mai'}
@@ -358,23 +350,23 @@ export default function CreateClubPage() {
             </CardHeader>
 
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-2.5 rounded-tile bg-secondary/60 p-3.5">
+              <div className="grid grid-cols-2 gap-2.5 rounded-xl bg-secondary/60 p-3.5">
                 <div>
                   <p className="text-[11px] font-medium text-muted-foreground">Giá sân mặc định</p>
-                  <p className="mt-0.5 font-mono text-base font-bold text-primary tabular-nums">
+                  <p className="mt-0.5 font-mono text-base font-bold whitespace-nowrap text-primary tabular-nums">
                     {formatVnd(safeCourtFee)}
                   </p>
                 </div>
                 <div>
                   <p className="text-[11px] font-medium text-muted-foreground">Chia thử 6 người</p>
-                  <p className="mt-0.5 font-mono text-base font-bold text-card-foreground tabular-nums">
+                  <p className="mt-0.5 font-mono text-base font-bold whitespace-nowrap text-foreground tabular-nums">
                     {formatVnd(safeCourtFee > 0 ? Math.ceil(safeCourtFee / 6 / 1000) * 1000 : 0)}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-tile border border-border bg-secondary/40 p-3.5">
-                <p className="text-xs font-semibold text-card-foreground">
+              <div className="rounded-xl border border-border/80 bg-secondary/30 p-3.5">
+                <p className="text-xs font-semibold text-foreground">
                   Cú pháp chuyển khoản VietQR chuẩn NAPAS
                 </p>
                 <p className="mt-1 font-mono text-xs font-bold text-primary">{previewSyntax}</p>

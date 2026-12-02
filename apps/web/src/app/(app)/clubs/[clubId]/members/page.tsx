@@ -37,7 +37,17 @@ import {
   matchesVietnameseSearch,
   normalizePhone,
 } from '@smash-bill/shared';
-import { Plus, QrCode } from 'lucide-react';
+import {
+  Check,
+  ChevronLeft,
+  Copy,
+  Pencil,
+  Phone,
+  Plus,
+  QrCode,
+  Search,
+  Share2,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
@@ -61,11 +71,11 @@ function getRoleBadge(role: ClubRole): {
 } {
   switch (role) {
     case 'HOST':
-      return { label: 'Chủ sân (HOST)', variant: 'soft' };
+      return { label: 'Chủ sân', variant: 'soft' };
     case 'MEMBER':
-      return { label: 'Cố định (MEMBER)', variant: 'secondary' };
+      return { label: 'Cố định', variant: 'secondary' };
     case 'GUEST':
-      return { label: 'Vãng lai (GUEST)', variant: 'warning' };
+      return { label: 'Vãng lai', variant: 'warning' };
   }
 }
 
@@ -344,7 +354,7 @@ export default function ClubMembersPage() {
     return (
       <Skeleton
         aria-label="Đang tải danh sách thành viên"
-        className="h-72 w-full rounded-block border border-border"
+        className="h-72 w-full rounded-block border border-border/80"
       />
     );
   }
@@ -356,14 +366,12 @@ export default function ClubMembersPage() {
           <h1 className="text-lg font-bold text-card-foreground">
             404 • Không tìm thấy câu lạc bộ
           </h1>
-          <p className="mt-2 text-xs text-muted-foreground sm:text-sm">
+          <p className="mt-2 text-sm text-muted-foreground">
             CLB không tồn tại hoặc bạn không có quyền xem danh sách thành viên.
           </p>
-          <div className="mt-6 flex justify-center">
-            <Button asChild>
-              <Link href="/clubs">Quay lại danh sách CLB</Link>
-            </Button>
-          </div>
+          <Button asChild className="mt-6">
+            <Link href="/clubs">Quay lại danh sách CLB</Link>
+          </Button>
         </CardContent>
       </Card>
     );
@@ -371,52 +379,46 @@ export default function ClubMembersPage() {
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
-      <Card>
-        <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={`/clubs/${club.id}`}
-                className="text-xs font-semibold text-muted-foreground hover:text-foreground"
-              >
-                ← {club.name}
-              </Link>
-              <Badge variant="soft" className="font-mono tabular-nums">
-                {counts.activeTotal} thành viên hoạt động
-              </Badge>
-            </div>
-            <h1 className="mt-2 text-xl font-bold tracking-tight text-card-foreground sm:text-2xl">
-              Danh sách thành viên &amp; Mã mời QR
+      {/* Canvas Header */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <Button asChild variant="ghost" size="sm" className="-ml-3 text-muted-foreground">
+            <Link href={`/clubs/${club.id}`}>
+              <ChevronLeft aria-hidden="true" />
+              <span>{club.name}</span>
+            </Link>
+          </Button>
+          <div className="mt-1 flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Thành viên &amp; Mã mời QR
             </h1>
-            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-              Người chơi quét QR tự ghi danh không cần tạo tài khoản (Single-Player First).
-            </p>
+            <Badge variant="soft" className="font-mono tabular-nums">
+              {counts.activeTotal} hoạt động
+            </Badge>
           </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Người chơi quét QR tự ghi danh tại sân mà không cần tạo tài khoản.
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button
-              variant="outline"
-              onClick={() => setQrSheetOpen(true)}
-              className="border-border-strong bg-secondary lg:hidden"
-            >
-              <QrCode className="text-primary" aria-hidden="true" />
-              <span>Mã mời QR</span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button variant="outline" onClick={() => setQrSheetOpen(true)} className="lg:hidden">
+            <QrCode className="text-primary" aria-hidden="true" />
+            <span>Mã mời QR</span>
+          </Button>
+
+          {canManageClub && (
+            <Button onClick={openAddSheet}>
+              <Plus aria-hidden="true" />
+              <span>Thêm thành viên</span>
             </Button>
-
-            {canManageClub && (
-              <Button onClick={openAddSheet}>
-                <Plus aria-hidden="true" />
-                <span>Thêm thành viên</span>
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+          )}
+        </div>
+      </div>
 
       {error && (
         <Alert variant="destructive">
-          <AlertDescription className="font-semibold">{error}</AlertDescription>
+          <AlertDescription className="font-medium">{error}</AlertDescription>
         </Alert>
       )}
 
@@ -424,62 +426,59 @@ export default function ClubMembersPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left 8 Columns: Search, Filters & Roster List */}
         <div className="space-y-4 lg:col-span-8">
-          {/* Search & Filter Toolbar */}
-          <Card aria-label="Bộ lọc thành viên">
-            <CardContent className="space-y-3 p-4 sm:p-5">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                  <Input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Tìm theo tên có dấu / không dấu (vd: minh → Minh, Mình) hoặc SĐT..."
-                    aria-label="Tìm kiếm thành viên"
-                    className="text-xs sm:text-sm"
-                  />
-                </div>
+          {/* Clean Filter Bar */}
+          <div className="space-y-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="relative flex-1">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tìm tên (có/không dấu) hoặc SĐT..."
+                  aria-label="Tìm kiếm thành viên"
+                  className="pl-10"
+                />
+              </div>
 
-                {/* Active / Deactivated Status Tabs */}
-                <Tabs
-                  value={statusFilter}
-                  onValueChange={(v) => setStatusFilter(v as StatusFilter)}
+              <Tabs value={statusFilter} onValueChange={(v) => setStatusFilter(v as StatusFilter)}>
+                <TabsList>
+                  <TabsTrigger value="ACTIVE">Hoạt động ({counts.activeTotal})</TabsTrigger>
+                  <TabsTrigger value="INACTIVE">Đã ngưng ({counts.inactiveTotal})</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: 'ALL', label: `Tất cả (${counts.activeTotal})` },
+                  { id: 'HOST', label: `Chủ sân (${counts.hosts})` },
+                  { id: 'MEMBER', label: `Cố định (${counts.regulars})` },
+                  { id: 'GUEST', label: `Vãng lai (${counts.guests})` },
+                ] as const
+              ).map((chip) => (
+                <Button
+                  key={chip.id}
+                  variant={roleFilter === chip.id ? 'default' : 'secondary'}
+                  size="pill"
+                  aria-pressed={roleFilter === chip.id}
+                  onClick={() => setRoleFilter(chip.id)}
                 >
-                  <TabsList>
-                    <TabsTrigger value="ACTIVE">Hoạt động ({counts.activeTotal})</TabsTrigger>
-                    <TabsTrigger value="INACTIVE">Đã ngưng ({counts.inactiveTotal})</TabsTrigger>
-                  </TabsList>
-                </Tabs>
-              </div>
-
-              {/* Role Filter Pills */}
-              <div className="flex flex-wrap items-center gap-2">
-                {(
-                  [
-                    { id: 'ALL', label: `Tất cả (${counts.activeTotal})` },
-                    { id: 'HOST', label: `Chủ sân (${counts.hosts})` },
-                    { id: 'MEMBER', label: `Cố định (${counts.regulars})` },
-                    { id: 'GUEST', label: `Vãng lai (${counts.guests})` },
-                  ] as const
-                ).map((chip) => (
-                  <Button
-                    key={chip.id}
-                    variant={roleFilter === chip.id ? 'default' : 'secondary'}
-                    size="pill"
-                    aria-pressed={roleFilter === chip.id}
-                    onClick={() => setRoleFilter(chip.id)}
-                  >
-                    {chip.label}
-                  </Button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                  {chip.label}
+                </Button>
+              ))}
+            </div>
+          </div>
 
           {/* Roster List */}
           {filteredMembers.length === 0 ? (
             <Card className="border-dashed text-center">
               <CardContent className="p-8">
-                <p className="text-sm font-bold text-card-foreground">
+                <p className="text-sm font-semibold text-foreground">
                   Không tìm thấy thành viên phù hợp
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -490,7 +489,7 @@ export default function ClubMembersPage() {
           ) : (
             <Card
               aria-label="Danh sách thành viên"
-              className="divide-y divide-border overflow-hidden"
+              className="divide-y divide-border/70 overflow-hidden"
             >
               {filteredMembers.map((member) => {
                 const badge = getRoleBadge(member.role);
@@ -504,51 +503,51 @@ export default function ClubMembersPage() {
                     key={member.id}
                     className="flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-secondary/40 sm:flex-row sm:items-center sm:px-5"
                   >
-                    <div className="flex items-start gap-3.5">
+                    <div className="flex items-center gap-3.5">
                       <Avatar>
                         <AvatarFallback className="text-sm">
                           {member.displayName.trim().charAt(0).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-bold text-card-foreground">
+                          <span className="text-sm font-semibold text-foreground">
                             {member.displayName}
                           </span>
-                          <Badge variant={badge.variant} className="text-[11px]">
-                            {badge.label}
-                          </Badge>
-                          {!member.isActive && (
-                            <Badge variant="destructive" className="px-2 text-[11px]">
-                              Đã ngưng
-                            </Badge>
-                          )}
+                          <Badge variant={badge.variant}>{badge.label}</Badge>
+                          {!member.isActive && <Badge variant="destructive">Đã ngưng</Badge>}
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                          <span className="font-mono tabular-nums">
-                            {member.phone ? `SĐT: ${member.phone}` : 'Chưa có SĐT'}
+                          <span className="flex items-center gap-1 font-mono tabular-nums">
+                            <Phone className="h-3 w-3" aria-hidden="true" />
+                            {member.phone || 'Chưa có SĐT'}
                           </span>
-                          <span>•</span>
                           <span className="font-mono text-[11px]">
-                            Link công nợ: /p/{member.publicToken.slice(0, 8)}…
+                            /p/{member.publicToken.slice(0, 8)}…
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <Button
-                        variant="secondary"
+                        variant="ghost"
                         size="sm"
                         onClick={() => handleCopyMemberPersonalLink(member)}
                       >
-                        {isCopied ? 'Đã chép link /p/' : 'Chép link /p/'}
+                        {isCopied ? (
+                          <Check className="text-success" aria-hidden="true" />
+                        ) : (
+                          <Copy aria-hidden="true" />
+                        )}
+                        <span>{isCopied ? 'Đã chép' : 'Link /p/'}</span>
                       </Button>
 
                       {canManageClub && (
                         <>
-                          <Button variant="outline" size="sm" onClick={() => openEditSheet(member)}>
-                            Sửa
+                          <Button variant="ghost" size="sm" onClick={() => openEditSheet(member)}>
+                            <Pencil aria-hidden="true" />
+                            <span>Sửa</span>
                           </Button>
 
                           <Button
@@ -568,11 +567,7 @@ export default function ClubMembersPage() {
                             }
                             onClick={() => handleToggleActive(member)}
                           >
-                            {isBusy
-                              ? 'Đang xử lý...'
-                              : member.isActive
-                                ? 'Ngưng HĐ'
-                                : 'Kích hoạt lại'}
+                            {isBusy ? 'Đang xử lý...' : member.isActive ? 'Ngưng HĐ' : 'Kích hoạt'}
                           </Button>
                         </>
                       )}
@@ -586,27 +581,25 @@ export default function ClubMembersPage() {
 
         {/* Right 4 Columns (Desktop Sticky): Invite QR Card + Quick-Add Member Panel */}
         <aside className="space-y-6 lg:col-span-4">
-          <div className="sticky top-6 space-y-6">
-            {/* Invite QR Card */}
+          <div className="sticky top-24 space-y-6">
             <Card>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm">Mã QR Tự Tham Gia CLB</CardTitle>
+                  <CardTitle className="text-sm">Mã QR Tự Tham Gia</CardTitle>
                   <Badge variant="soft" className="font-mono font-bold">
                     {club.inviteCode}
                   </Badge>
                 </div>
                 <CardDescription className="text-xs">
-                  Đưa mã QR này tại sân hoặc gửi vào nhóm Zalo để thành viên tự điền tên trong 5
-                  giây.
+                  Thành viên quét QR để tự ghi danh trong 5 giây.
                 </CardDescription>
               </CardHeader>
 
               <CardContent className="space-y-4">
-                <div className="flex flex-col items-center rounded-tile bg-secondary/60 p-4">
+                <div className="flex flex-col items-center rounded-xl bg-secondary/50 p-4">
                   <QrCodeSvg
                     value={inviteJoinUrl}
-                    size={184}
+                    size={176}
                     label={`Mã QR tham gia ${club.name}`}
                   />
                   <p className="mt-3 break-all text-center font-mono text-[11px] text-muted-foreground">
@@ -614,34 +607,33 @@ export default function ClubMembersPage() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <Button
-                    variant="outline"
-                    onClick={handleCopyInviteLink}
-                    className="border-border-strong bg-secondary"
-                  >
-                    {copiedInvite ? 'Đã chép link!' : 'Sao chép link'}
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" size="sm" onClick={handleCopyInviteLink}>
+                    <Copy aria-hidden="true" />
+                    <span>{copiedInvite ? 'Đã chép!' : 'Chép link'}</span>
                   </Button>
-                  <Button onClick={handleShareInviteLink}>Chia sẻ ngay</Button>
+                  <Button size="sm" onClick={handleShareInviteLink}>
+                    <Share2 aria-hidden="true" />
+                    <span>Chia sẻ</span>
+                  </Button>
                 </div>
 
                 <div className="text-center">
                   <Button asChild variant="link" size="sm">
                     <Link href={`/join/${club.inviteCode}`} target="_blank">
-                      Xem thử trang tự ghi danh (/join/{club.inviteCode}) ↗
+                      Mở trang /join/{club.inviteCode} ↗
                     </Link>
                   </Button>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Quick-Add Member Panel (Desktop HOST only) */}
             {canManageClub && (
               <Card className="hidden lg:block">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm">Thêm nhanh thành viên tại sân</CardTitle>
+                  <CardTitle className="text-sm">Thêm nhanh tại sân</CardTitle>
                   <CardDescription className="text-xs">
-                    Trùng số điện thoại sẽ tự động nhận diện thành viên cũ (không tạo trùng).
+                    Trùng SĐT tự động nhận diện thành viên cũ.
                   </CardDescription>
                 </CardHeader>
 
@@ -656,26 +648,25 @@ export default function ClubMembersPage() {
                         value={quickName}
                         onChange={(e) => setQuickName(e.target.value)}
                         placeholder="VD: Hoàng Bảo Long"
-                        className="text-xs"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <Label htmlFor="quick-member-phone">Số điện thoại / Zalo (tuỳ chọn)</Label>
+                      <Label htmlFor="quick-member-phone">Số điện thoại (tuỳ chọn)</Label>
                       <Input
                         id="quick-member-phone"
                         type="tel"
                         value={quickPhone}
                         onChange={(e) => setQuickPhone(e.target.value)}
                         placeholder="VD: 0912 345 678"
-                        className="font-mono text-xs tabular-nums"
+                        className="font-mono tabular-nums"
                       />
                     </div>
 
                     <div className="space-y-1">
                       <Label htmlFor="quick-member-role">Phân loại</Label>
                       <Select value={quickRole} onValueChange={(v) => setQuickRole(v as ClubRole)}>
-                        <SelectTrigger id="quick-member-role" className="text-xs">
+                        <SelectTrigger id="quick-member-role">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -688,19 +679,18 @@ export default function ClubMembersPage() {
 
                     {quickError && (
                       <Alert variant="destructive">
-                        <AlertDescription className="font-semibold">{quickError}</AlertDescription>
+                        <AlertDescription className="font-medium">{quickError}</AlertDescription>
                       </Alert>
                     )}
                     {quickSuccess && (
                       <Alert variant="success">
-                        <AlertDescription className="font-semibold">
-                          {quickSuccess}
-                        </AlertDescription>
+                        <AlertDescription className="font-medium">{quickSuccess}</AlertDescription>
                       </Alert>
                     )}
 
                     <Button type="submit" disabled={quickSubmitting} className="w-full">
-                      {quickSubmitting ? 'Đang thêm...' : '+ Thêm vào danh sách CLB'}
+                      <Plus aria-hidden="true" />
+                      <span>{quickSubmitting ? 'Đang thêm...' : 'Thêm vào CLB'}</span>
                     </Button>
                   </form>
                 </CardContent>
@@ -760,7 +750,7 @@ export default function ClubMembersPage() {
 
             {formError && (
               <Alert variant="destructive">
-                <AlertDescription className="font-semibold">{formError}</AlertDescription>
+                <AlertDescription className="font-medium">{formError}</AlertDescription>
               </Alert>
             )}
 
@@ -776,7 +766,7 @@ export default function ClubMembersPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Mobile Full-Screen Invite QR Bottom Sheet */}
+      {/* Mobile Invite QR Bottom Sheet */}
       <Sheet open={qrSheetOpen} onOpenChange={setQrSheetOpen}>
         <SheetContent side="bottom" className="lg:hidden">
           <SheetHeader>
@@ -786,7 +776,7 @@ export default function ClubMembersPage() {
             </SheetDescription>
           </SheetHeader>
 
-          <div className="mt-5 flex flex-col items-center rounded-tile bg-secondary/60 p-5">
+          <div className="mt-5 flex flex-col items-center rounded-xl bg-secondary/50 p-5">
             <QrCodeSvg value={inviteJoinUrl} size={220} label={`Mã QR tham gia ${club.name}`} />
             <p className="mt-3 break-all text-center font-mono text-xs text-muted-foreground">
               {inviteJoinUrl}
@@ -794,14 +784,14 @@ export default function ClubMembersPage() {
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <Button
-              variant="outline"
-              onClick={handleCopyInviteLink}
-              className="border-border-strong bg-secondary"
-            >
-              {copiedInvite ? 'Đã chép link!' : 'Sao chép link'}
+            <Button variant="outline" onClick={handleCopyInviteLink}>
+              <Copy aria-hidden="true" />
+              <span>{copiedInvite ? 'Đã chép!' : 'Sao chép link'}</span>
             </Button>
-            <Button onClick={handleShareInviteLink}>Chia sẻ Zalo</Button>
+            <Button onClick={handleShareInviteLink}>
+              <Share2 aria-hidden="true" />
+              <span>Chia sẻ Zalo</span>
+            </Button>
           </div>
         </SheetContent>
       </Sheet>

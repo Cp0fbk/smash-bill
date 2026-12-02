@@ -28,12 +28,12 @@ export function UserSessionBar() {
   }
 
   if (loading) {
-    return <Skeleton aria-label="Đang tải tài khoản" className="h-11 w-32" />;
+    return <Skeleton aria-label="Đang tải tài khoản" className="h-9 w-28 rounded-pill" />;
   }
 
   if (!user) {
     return (
-      <Button asChild>
+      <Button asChild size="sm">
         <a href="/login?reauth=1">Đăng nhập</a>
       </Button>
     );
@@ -47,31 +47,32 @@ export function UserSessionBar() {
     .join('');
 
   return (
-    <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:w-auto sm:justify-end">
-      <div className="flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-tile border border-border bg-secondary/70 px-3 py-1.5">
-        <Avatar className="h-7 w-7">
+    <div className="flex items-center gap-2">
+      <div className="flex min-h-[38px] items-center gap-2 rounded-pill border border-border/80 bg-card pr-3 pl-1.5 shadow-tile">
+        <Avatar className="h-6.5 w-6.5">
           {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={user.name} /> : null}
-          <AvatarFallback>{initials || 'SB'}</AvatarFallback>
+          <AvatarFallback className="text-[11px]">{initials || 'SB'}</AvatarFallback>
         </Avatar>
-        <span className="max-w-[160px] truncate text-xs font-semibold text-card-foreground">
+        <span className="hidden max-w-[140px] truncate text-xs font-semibold text-foreground sm:inline">
           {user.name}
         </span>
         {user.role === 'ADMIN' && (
-          <Badge variant="soft" className="px-2 py-0.5 font-mono text-[10px]">
+          <Badge variant="soft" className="px-1.5 py-0 font-mono text-[10px]">
             ADMIN
           </Badge>
         )}
       </div>
 
       <Button
-        variant="outline"
+        variant="ghost"
+        size="icon-sm"
         onClick={handleLogout}
         disabled={loggingOut}
         aria-label="Đăng xuất"
-        className="min-w-[44px] px-3 hover:border-destructive hover:bg-destructive-soft hover:text-destructive"
+        title="Đăng xuất"
+        className="text-muted-foreground hover:bg-destructive-soft hover:text-destructive"
       >
-        <LogOut aria-hidden="true" />
-        <span className="hidden sm:inline">{loggingOut ? 'Đang thoát...' : 'Đăng xuất'}</span>
+        <LogOut className="h-4 w-4" aria-hidden="true" />
       </Button>
     </div>
   );
