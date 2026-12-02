@@ -18,14 +18,14 @@ SmashBill helps badminton club admins automate court attendance, calculate sessi
   - Members open a summary link with a dynamically generated VietQR code pre-filled with the **Admin's bank account**, **exact debt amount**, and **standardized transfer syntax** (e.g., `SB CLBSAOMAI T10 MINH`).
   - Scan and confirm in any banking app with zero manual typing.
 - **Responsive Desktop & Mobile PWA:**
-  - **Mobile Court-Side (`< 1024px`):** One-handed 1-touch attendance rows, floating VietQR quick-jump bar, 4-tab bottom navigation dock, and home-screen PWA installation on iOS/Android.
-  - **Desktop Command Center (`≥ 1024px`):** Multi-column Bento workspace with persistent left sidebar navigation, split-screen `/login` showcase, court expense calculator, and sticky right-hand VietQR & ledger inspector.
-  - **Light & Dark Mode Parity:** Clean Light Mode default (matched to the SmashBill Shuttlecock emblem) with 1-click Dark Mode toggle.
+  - **Mobile Court-Side (`< 1024px`):** One-handed court ergonomics (`44px+` touch targets), floating frosted 4-tab bottom navigation dock, bottom `Sheet` QR drawers, and home-screen PWA installation on iOS/Android.
+  - **Desktop Workspace (`≥ 1024px`):** Edge-to-edge persistent left sidebar (`w-64`), sticky frosted topbar, `max-w-6xl` canvas, and 12-column master-detail layouts with sticky VietQR inspectors.
+  - **Light & Dark Mode Parity:** Crisp Swiss/Playtomic Light Mode (`#fafafa`) and Obsidian Dark Mode (`#09090b`) built on unified **`shadcn/ui`** components and `lucide-react` icons.
 
 ### 🛡️ Phase 1 & 2: Discovery, RBAC & Community Trust Expansion
-- **Two-Tier RBAC (API + UI):** Platform-wide `UserRole` (`USER` | `ADMIN`) plus per-club `ClubRole` (`ADMIN` | `MEMBER` | `GUEST`). The UI adapts navigation and actions across **Home (`/`)**, **Matches (`/matches`)**, **Equipment (`/market`)**, and **Clubs & Profile (`/clubs`)**.
+- **Two-Tier RBAC (API + UI):** Platform-wide `UserRole` (`USER` | `ADMIN`) plus per-club `ClubRole` (`HOST` | `MEMBER` | `GUEST`). The UI adapts navigation and actions across **Home (`/`)**, **Matches (`/matches`)**, **Equipment (`/market`)**, and **Clubs (`/clubs`)**.
 - **Match Discovery & Offloaded Social Crawler:** Players filter open sessions by **skill level** and **location/district**. An external scheduled crawler worker feeds deduplicated social-media match posts into an `ADMIN` ingestion API alongside native SmashBill club matches.
-- **Mandatory SSO Authentication:** Google (Gmail) & Zalo SSO only—eliminating email/password bots and fake accounts.
+- **Mandatory SSO Authentication:** Google (Gmail) & Zalo SSO only with **In-Memory Bearer JWTs + `HttpOnly` Rotating Refresh Cookies**—eliminating email/password bots and XSS token exposure.
 - **Drop-in / Guest Anti-Flaking System:**
   - View a guest player's flake rate and skill rating before approving a slot.
   - Automatic VietQR deposit generation (e.g., `50,000 VND`) before slot confirmation on native club matches.
@@ -44,7 +44,7 @@ SmashBill helps badminton club admins automate court attendance, calculate sessi
 | **Monorepo** | `pnpm` Workspaces | Fast, disk-efficient package management across `apps/*` |
 | **Backend API** | **NestJS 11** (TypeScript) | Modular architecture, low memory footprint, strict validation |
 | **Database & ORM** | **PostgreSQL 16 + Prisma** | Type-safe database queries, migrations, and relational integrity |
-| **Frontend** | **Next.js 15 + Tailwind CSS 4** | Responsive Desktop & Mobile PWA (`Minimalism & Swiss Style` Design System) |
+| **Frontend** | **Next.js 15 + Tailwind CSS 4 + shadcn/ui** | Responsive Desktop & Mobile PWA (`Minimalist Sports-Fintech` Design System) |
 | **Code Quality** | **Biome (`biome.json`)** | Ultra-fast Rust-based linter & formatter replacing ESLint + Prettier |
 | **Infrastructure** | **Docker + GitHub Actions** | Pre-built container images for low-RAM VPS + Nginx Reverse Proxy |
 
@@ -72,11 +72,15 @@ smash-bill/
 │   │   │   └── main.ts
 │   │   └── Dockerfile
 │   └── web/                    # Next.js 15 Frontend PWA (@smash-bill/web)
-│       ├── src/app/
-│       │   ├── manifest.ts     # Progressive Web App (PWA) manifest
-│       │   ├── layout.tsx      # Root layout & mobile viewport configuration
-│       │   └── page.tsx        # Mobile-first Attendance & VietQR preview dashboard
+│       ├── components.json     # shadcn/ui (new-york) configuration
+│       ├── src/
+│       │   ├── components/ui/  # Shared shadcn/ui primitives + lucide-react icons
+│       │   ├── lib/            # api-client.ts (In-Memory Bearer) & auth-context.tsx
+│       │   └── app/            # App Router routes ((app)/, /login, /join, /pay)
 │       └── Dockerfile
+├── packages/
+│   └── shared/                 # Shared VND money, VietQR, bank, & QR utils (@smash-bill/shared)
+├── design-system/smash-bill/   # Master Design System (MASTER.md)
 ├── .env.example                # Environment variables template
 ├── biome.json                  # Unified linter & formatter config
 ├── docker-compose.yml          # PostgreSQL + API + Web container orchestration

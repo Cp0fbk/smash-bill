@@ -13,8 +13,8 @@ import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
-import { type AuthenticatedUser, CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
+import { ACCESS_TOKEN_TTL_SECONDS } from './token.service';
 import {
   OAUTH_COOKIE_NAME,
   REFRESH_COOKIE_NAME,
@@ -22,8 +22,17 @@ import {
   clearSessionCookies,
   getCookie,
   setOAuthStateCookie,
-  setSessionCookies,
+  setRefreshSessionCookies,
 } from './utils/cookies';
+
+function extractBearerToken(req: Request): string | undefined {
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice('Bearer '.length).trim();
+    return token || undefined;
+  }
+  return undefined;
+}
 
 @ApiTags('auth')
 @Controller('auth')
@@ -58,7 +67,8 @@ export class AuthController {
   @Public()
   @Get(':provider/callback')
   @ApiOperation({
-    summary: 'Verify OAuth state, exchange code, upsert user, set cookies, and redirect to web app',
+    summary:
+      'Verify OAuth state, exchange code, upsert user, set HttpOnly refresh cookie, and redirect to web app',
   })
   async handleCallback(
     @Param('provider') provider: string,
@@ -87,10 +97,9 @@ export class AuthController {
       userAgent,
     });
 
-    setSessionCookies(
+    setRefreshSessionCookies(
       res,
       {
-        accessToken: session.accessToken,
         refreshToken: session.refreshToken,
         refreshMaxAgeMs: session.refreshMaxAgeMs,
       },
@@ -103,44 +112,53 @@ export class AuthController {
   @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Rotate access and refresh token cookies' })
+  @ApiOperation({
+    summary: 'Rotate HttpOnly refresh token cookie and mint a short-lived Bearer access token',
+  })
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const rawRefreshToken = getCookie(req, REFRESH_COOKIE_NAME);
     const userAgent =
       typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : undefined;
 
-    const rotated = await this.authService.refreshSession(rawRefreshToken, userAgent);
+    try {
+      const rotated = await this.authService.refreshSession(rawRefreshToken, userAgent);
 
-    setSessionCookies(
-      res,
-      {
+      setRefreshSessionCookies(
+        res,
+        {
+          refreshToken: rotated.refreshToken,
+          refreshMaxAgeMs: rotated.refreshMaxAgeMs,
+        },
+        this.isProd,
+      );
+
+      return {
         accessToken: rotated.accessToken,
-        refreshToken: rotated.refreshToken,
-        refreshMaxAgeMs: rotated.refreshMaxAgeMs,
-      },
-      this.isProd,
-    );
-
-    return {
-      status: 'ok',
-    };
+        expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+      };
+    } catch (error) {
+      clearSessionCookies(res, this.isProd);
+      throw error;
+    }
   }
 
+  @Public()
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Revoke refresh token server-side and clear session cookies' })
-  async logout(
-    @CurrentUser() user: AuthenticatedUser,
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const rawRefreshToken = getCookie(req, REFRESH_COOKIE_NAME);
-    await this.authService.logout({
-      rawRefreshToken,
-      userId: user.id,
-    });
+    const rawAccessToken = extractBearerToken(req);
+    const userId = this.authService.tryExtractUserId(rawAccessToken);
 
-    clearSessionCookies(res, this.isProd);
+    try {
+      await this.authService.logout({
+        rawRefreshToken,
+        userId,
+      });
+    } finally {
+      clearSessionCookies(res, this.isProd);
+    }
 
     return {
       status: 'ok',

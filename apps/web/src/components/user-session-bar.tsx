@@ -1,5 +1,10 @@
 'use client';
 
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useCurrentUser } from '../lib/auth-context';
@@ -23,22 +28,14 @@ export function UserSessionBar() {
   }
 
   if (loading) {
-    return (
-      <div
-        aria-label="Đang tải tài khoản"
-        className="h-11 w-32 animate-pulse rounded-tile bg-secondary motion-reduce:animate-none"
-      />
-    );
+    return <Skeleton aria-label="Đang tải tài khoản" className="h-9 w-28 rounded-pill" />;
   }
 
   if (!user) {
     return (
-      <a
-        href="/login"
-        className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-tile bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-tile transition-colors duration-200 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none [touch-action:manipulation]"
-      >
-        <span>Đăng nhập</span>
-      </a>
+      <Button asChild size="sm">
+        <a href="/login?reauth=1">Đăng nhập</a>
+      </Button>
     );
   }
 
@@ -50,57 +47,33 @@ export function UserSessionBar() {
     .join('');
 
   return (
-    <div className="flex w-full min-w-0 items-center justify-between gap-2 sm:w-auto sm:justify-end">
-      <div className="flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-tile border border-border bg-secondary/70 px-3 py-1.5">
-        {user.avatarUrl ? (
-          <img
-            src={user.avatarUrl}
-            alt={user.name}
-            width={26}
-            height={26}
-            className="h-6.5 w-6.5 shrink-0 rounded-full object-cover"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-on-primary"
-          >
-            {initials || 'SB'}
-          </span>
-        )}
-        <span className="max-w-[160px] truncate text-xs font-semibold text-card-foreground">
+    <div className="flex items-center gap-2">
+      <div className="flex min-h-[38px] items-center gap-2 rounded-pill border border-border/80 bg-card pr-3 pl-1.5 shadow-tile">
+        <Avatar className="h-6.5 w-6.5">
+          {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={user.name} /> : null}
+          <AvatarFallback className="text-[11px]">{initials || 'SB'}</AvatarFallback>
+        </Avatar>
+        <span className="hidden max-w-[140px] truncate text-xs font-semibold text-foreground sm:inline">
           {user.name}
         </span>
         {user.role === 'ADMIN' && (
-          <span className="rounded-pill bg-primary-soft px-2 py-0.5 font-mono text-[10px] font-bold text-primary">
+          <Badge variant="soft" className="px-1.5 py-0 font-mono text-[10px]">
             ADMIN
-          </span>
+          </Badge>
         )}
       </div>
 
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="icon-sm"
         onClick={handleLogout}
         disabled={loggingOut}
         aria-label="Đăng xuất"
-        className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-tile border border-border bg-card px-3 py-2 text-xs font-semibold text-secondary-foreground shadow-tile transition-colors duration-200 hover:border-destructive hover:bg-destructive-soft hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 motion-reduce:transition-none [touch-action:manipulation]"
+        title="Đăng xuất"
+        className="text-muted-foreground hover:bg-destructive-soft hover:text-destructive"
       >
-        <svg
-          aria-hidden="true"
-          className="h-4 w-4"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-          <polyline points="16 17 21 12 16 7" />
-          <line x1="21" x2="9" y1="12" y2="12" />
-        </svg>
-        <span className="hidden sm:inline">{loggingOut ? 'Đang thoát...' : 'Đăng xuất'}</span>
-      </button>
+        <LogOut className="h-4 w-4" aria-hidden="true" />
+      </Button>
     </div>
   );
 }

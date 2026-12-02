@@ -92,9 +92,11 @@ Never commit broken or unformatted code. Before every `git commit`, run:
   - All endpoints live under global prefix `/api/v1`.
   - Validate all request payloads with `class-validator` / `class-transformer` DTOs (global `ValidationPipe` has `whitelist: true` and `forbidNonWhitelisted: true`).
   - Wrap multi-table financial/attendance updates in `this.prisma.$transaction(...)`.
-- **Frontend (`apps/web` - Next.js 15 + Tailwind CSS 4 + `ui-ux-pro-max`):**
-  - Follow `design-system/smash-bill/MASTER.md`, page overrides (`design-system/smash-bill/pages/*.md`), and the `ui-ux-pro-max` skill (`.agents/skills/ui-ux-pro-max/SKILL.md`) for all UI/UX work.
-  - **Dual-Platform Responsive PWA (Mobile Court-Side + Desktop Command Center):**
-    - **Mobile (`< 1024px`, down to `375px`):** Optimize for one-handed court-side use on phones (`min-h-[44px]` touch targets, `cursor-pointer`, sticky 4-tab bottom navigation dock + floating VietQR quick-jump bar, `pb-28` safe clearance, high contrast ≥ 4.5:1 in bright indoor court lighting, never disable viewport zoom).
-    - **Desktop (`≥ 1024px` up to `1440px` `max-w-7xl`):** Render a multi-column Bento Command Center with a persistent left navigation sidebar (`w-[260px]`), split-screen auth showcase on `/login`, and master-detail workspace (7-col Court Attendance & Expense Board + 5-col Sticky VietQR Inspector) with full keyboard navigation and hover/focus states.
-  - Use vector SVG icons (never raw emojis as structural icons), support both Clean Light Mode (`:root`) and Dark Mode (`.dark`), and apply `tabular-nums` to all VND currency values and counters.
+- **Frontend (`apps/web` - Next.js 15 + Tailwind CSS 4 + `shadcn/ui`):**
+  - Follow `design-system/smash-bill/MASTER.md`, the `ui-styling` skill (`.agents/skills/ui-styling/SKILL.md`), and the `ui-ux-pro-max` skill (`.agents/skills/ui-ux-pro-max/SKILL.md`) for all UI/UX work.
+  - Compose all UI from **`@/components/ui/*` (`shadcn/ui`)** primitives (`Button`, `Card`, `Badge`, `Input`, `Textarea`, `Label`, `Select`, `Dialog`, `Sheet`, `Tabs`, `Avatar`, `Alert`, `Separator`, `Skeleton`) and **`lucide-react`** icons (never raw emojis as structural icons).
+  - **Minimalist Sports-Fintech Layout (`Mobile Court-Side + Desktop Workspace`):**
+    - Place page headers directly on the canvas (`bg-background`) instead of nested header cards, keep card badges to 1–2 max, and apply `font-mono whitespace-nowrap tabular-nums` to all VND currency values and counters.
+    - **Mobile (`< 1024px`, down to `375px`):** One-handed touch ergonomics (`min-h-[42px]`–`48px` targets, `cursor-pointer`, floating frosted 4-tab bottom dock, `pb-28` clearance, `Sheet` bottom drawers).
+    - **Desktop (`≥ 1024px`):** Edge-to-edge sticky left sidebar (`w-64`), sticky frosted topbar (`h-16`), and `max-w-6xl` workspace (12-col master-detail splits with sticky right inspector).
+  - Support Crisp Light Mode (`:root`, `#fafafa` / `#ffffff`) and Obsidian Dark Mode (`.dark`, `#09090b` / `#111114`) with `Plus Jakarta Sans` + `JetBrains Mono` (`next/font/google`).
